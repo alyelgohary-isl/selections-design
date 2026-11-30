@@ -19,10 +19,16 @@
 
    Leave either value empty and the site degrades gracefully: forms show
    the local "sent" state without sending (endpoint) or send without a
-   captcha token (site key). A hidden honeypot field is always included. */
+   captcha token (site key). A hidden honeypot field is always included.
+
+   This endpoint is the client's existing Formspree form, the one their previous
+   site posted to, so enquiries keep arriving in the same inbox. That site also
+   copied every enquiry to the address in formCc; it is kept so nobody stops
+   receiving them. */
 window.SITE = {
   siteName: "Selections",    // appears in email subjects, e.g. "Selections: contact"
-  formEndpoint: "",          // e.g. "https://formspree.io/f/abcdwxyz"
+  formEndpoint: "https://formspree.io/f/myzwovvd",
+  formCc: "khaled@selectionsdesign.com",      // copied on every submission; "" for none
   recaptchaSiteKey: "",      // e.g. "6Lc...-...-...."
   notifyEmail: "info@selectionsdesign.com",   // shown to visitors if a submission fails
 };

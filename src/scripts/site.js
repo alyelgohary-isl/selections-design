@@ -55,6 +55,8 @@
      just shows its local success state. */
   const CFG = window.SITE || {};
   const forms = document.querySelectorAll("form.form, form.news-form");
+  // the "protected by reCAPTCHA" line is only true once a site key is set
+  if (!CFG.recaptchaSiteKey) document.querySelectorAll(".recaptcha-note").forEach((n) => { n.hidden = true; });
 
   function loadRecaptcha() {
     if (!CFG.recaptchaSiteKey || document.getElementById("recaptcha-lib")) return;
@@ -95,6 +97,7 @@
           data.append("_subject", `${CFG.siteName || "Website"}: ${name.replace(/-/g, " ")}`);
           data.append("form", name);
           data.append("page", location.href);
+          if (CFG.formCc) data.append("_cc", CFG.formCc);
           const token = await captchaToken("submit");
           if (token) data.append("g-recaptcha-response", token);
           const res = await fetch(endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } });

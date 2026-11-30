@@ -37,6 +37,8 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+          # the host Pages serves this repo from; on the production domain the site drops noindex
+          PUBLIC_SITE_HOST: ${{ steps.pages.outputs.host }}
           # tracking IDs: repo variables (Settings → Secrets and variables → Actions → Variables),
           # set by tools/deploy.sh from .env; unset ones build without that snippet
           PUBLIC_GTM_ID: ${{ vars.PUBLIC_GTM_ID }}

@@ -1,0 +1,28 @@
+---
+/* Served by GitHub Pages for any address that does not exist. */
+import Layout from "@/layouts/Layout.astro";
+import { url } from "@/lib/url";
+---
+<Layout
+  title="Page not found | Selections"
+  description="That page is not in the drawing set. Start again from the home page, the work or the contact page."
+  path="404/"
+>
+<meta slot="head" name="robots" content="noindex" />
+<main class="page">
+  <section class="page-hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Sheet not found</span>
+        <h1>That sheet is not in the set.</h1>
+        <p class="lede">The page you were after has moved or never existed. The rest of the drawings are here.</p>
+        <p class="cta-row" style="margin-top:2rem;display:flex;gap:0.75rem;flex-wrap:wrap">
+          <a class="btn btn-solid" href={url()}>Back to the start</a>
+          <a class="btn btn-ghost" href={url("work/")}>See the work</a>
+          <a class="btn btn-ghost" href={url("contact/")}>Contact</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+</Layout>

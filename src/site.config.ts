@@ -7,13 +7,15 @@ const email = "info@selectionsdesign.com";
 const office = "(905) 629-0001";
 const cell = "(416) 562-3721";
 
+/** Production domain: canonical and OG URLs, and the switch that takes the site out of preview */
+const url = "https://selectionsdesign.com";
+
 export const site = {
   /** Legal/brand name: page titles, Organization schema, footer copyright */
   name: "Selections Interiors & Design",
   /** Header and footer lockup: wordmark, then the small drafting-label tag */
   brand: ["Selections", "Interiors & Design"],
-  /** Production domain, used for canonical and OG URLs (not where the preview is hosted) */
-  url: "https://selectionsdesign.com",
+  url,
   email,
   office,
   cell,
@@ -29,8 +31,11 @@ export const site = {
   favicon: { letter: "S", background: "#1c1713", color: "#ece5d6" },
   /** Default OG image in public/ */
   ogImage: "assets/img/og.jpg",
-  /** Concept build: keep it out of search so it never competes with the client's live site. Set false at launch. */
-  noindex: true,
+  /** Kept out of search everywhere except the production domain, so the github.io preview never
+      competes with the client's live site. The Pages workflow passes the host it is deploying to
+      (PUBLIC_SITE_HOST), so attaching the custom domain and re-running the workflow launches the
+      site: noindex comes off and robots.txt starts naming the sitemap. */
+  noindex: env("PUBLIC_SITE_HOST") !== new URL(url).host,
 
   /** 3–4 links; the CTA repeats inside the nav for the mobile drawer */
   nav: [
