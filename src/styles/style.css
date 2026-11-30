@@ -21,7 +21,7 @@
   --slate: #8a6a45;        /* sparing secondary: oak in shadow */
   --oak: #cfb086;          /* pale oak, for marks on the dark band */
   --red: var(--mark);
-  /* Roles, so a colourway can spend its one accent only where it converts (see the themes in selections.css) */
+  /* Roles: the red is spent on the cut line, labels and sheet numbers; buttons stay ink */
   --accent: var(--ink);            /* buttons and the header CTA */
   --accent-ink: var(--on-dark);    /* text on the accent */
   --accent-hover: #b5381f;
