@@ -147,7 +147,8 @@ em, i { font-style: italic; }
 .page-hero h1 { font-weight: 300; letter-spacing: -0.035em; }
 .breadcrumbs { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; }
 
-.route-card { background: var(--paper); border-color: var(--ink); }
+/* heading, text, link: the text row takes the slack so the links line up along the bottom when one card's text wraps */
+.route-card { background: var(--paper); border-color: var(--ink); grid-template-rows: auto 1fr auto; align-content: stretch; }
 .route-card:hover, .route-card.active { border-color: var(--ink); transform: none; background: var(--ink); color: var(--on-ink); }
 .route-card:hover p, .route-card.active p { color: color-mix(in srgb, var(--on-ink) 75%, transparent); }
 .route-card:hover .link-arrow, .route-card.active .link-arrow { color: var(--on-ink); }
