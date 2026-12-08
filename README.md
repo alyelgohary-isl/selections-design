@@ -46,8 +46,10 @@ Order on the day:
 
 1. The GitHub account serving the domain today removes it from its repository (Settings → Pages → Custom domain → Remove). GitHub allows a domain on one site only, so `tools/launch.sh` is refused until this is done.
 2. Run `tools/launch.sh`. For about a minute, until the rebuild lands, the domain shows the site without its styles.
-3. At the DNS host, change the `www` CNAME to `alyelgohary-isl.github.io`. The apex A records already point at GitHub Pages. Leave the MX record alone: it carries the client's email.
+3. At the DNS host, change the `www` CNAME to `<owner>.github.io`, where the owner is the GitHub account or organisation that holds this repository (`tools/launch.sh --check` prints the exact value). The apex A records already point at GitHub Pages. Leave the MX record alone: it carries the client's email.
 
-After launch the github.io address redirects to the domain. Optional, in GitHub → Settings → Pages → Verified domains: verify the domain for the account, so no other GitHub account can claim it later.
+After launch the github.io address redirects to the domain. If GitHub refuses the domain because another account still holds it, verify the domain for this repository's owner first (owner Settings → Pages → Add a domain, then add the TXT record it shows at the DNS host). A verified domain can only be published by its owner's repositories, and nobody else can claim it later.
+
+If the repository changes owner, point the local clone at it before launching (`git remote set-url origin https://github.com/<owner>/selections-design.git`): the script reads the owner from the remote, and it needs `gh` logged in as an admin of the repository.
 
 Photographs are the property of Selections Interiors & Design and their photographers.
