@@ -37,3 +37,6 @@ skills/
 # Python bytecode
 __pycache__/
 *.pyc
+
+# The Salon's internal notes (open decisions, legal and pricing to-dos, where the pictures came from): kept locally, not in this public repo
+salon/notes/

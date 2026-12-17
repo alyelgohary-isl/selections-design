@@ -1,0 +1,55 @@
+<main class="cfg" id="cfg" aria-label="Configure The Salon">
+  <header class="cfg-top">
+    <a class="cfg-back" id="cfg-back" href="index.html">{{icon arrow-left}}<span>Back</span></a>
+    <h1 class="cfg-title">The Salon <small>by Selections</small></h1>
+    <div class="cfg-price">
+      <span class="cfg-delta" id="cfg-delta" aria-hidden="true"></span>
+      <button type="button" class="cfg-total" id="cfg-total" aria-expanded="false" aria-controls="cfg-receipt">
+        <span class="lab" id="cfg-total-lab">Total</span>
+        <span class="odo" id="cfg-odo" aria-hidden="true">{{$ from}}</span>
+        {{icon caret-down}}
+        <span class="sr" id="cfg-total-sr">Total {{$ from}}. Show the price breakdown.</span>
+      </button>
+    </div>
+  </header>
+  <div class="cfg-receipt" id="cfg-receipt" hidden></div>
+  <p class="sr" id="cfg-live" aria-live="polite"></p>
+
+  <div class="cfg-stage" id="stage" data-view="studio">
+    <canvas id="gl" aria-label="3D model of your Salon. Drag to turn it, pinch or scroll to zoom, tap a drawer to open it."></canvas>
+    <div id="labels" aria-hidden="true"></div>
+    <div class="cfg-load" id="cfg-load"><p>Preparing your Salon in 3D</p><i></i></div>
+    <div class="cfg-fail">
+      <img src="assets/base.jpg" alt="The Salon in natural oak with a green marble top">
+      <p>The 3D preview could not start on this device. You can still choose your build and see its price.</p>
+    </div>
+    <div class="cfg-views" role="group" aria-label="View">
+      <button type="button" data-view="studio" aria-pressed="true">Studio</button>
+      <button type="button" data-view="residence" aria-pressed="false">Room</button>
+      <button type="button" data-view="exploded" aria-pressed="false">Exploded</button>
+      <button type="button" data-view="technical" aria-pressed="false">Dimensions</button>
+    </div>
+    <button type="button" class="cfg-tool" id="cfg-drawers" aria-pressed="false">Open drawers</button>
+    <p class="cfg-hint" id="cfg-hint">Drag to turn, pinch to zoom</p>
+    <div class="cfg-sep">
+      <label for="cfg-explode">Separation</label>
+      <input type="range" id="cfg-explode" min="0" max="100" step="1" value="100" aria-valuetext="100 percent">
+      <output for="cfg-explode" id="cfg-explode-out">100%</output>
+    </div>
+  </div>
+
+  <div class="cfg-panel">
+    <nav class="cfg-steps" id="cfg-steps" aria-label="Steps"></nav>
+    <div class="cfg-body" id="cfg-body"></div>
+    <footer class="cfg-nav">
+      <button type="button" class="btn ghost" id="cfg-prev">Previous</button>
+      <button type="button" class="btn" id="cfg-next">Next</button>
+      <a class="btn" id="cfg-pay" hidden>Pay here</a>
+    </footer>
+  </div>
+</main>
+
+<script type="importmap">
+{{importmap}}
+</script>
+<script type="module" src="js/configure.js"></script>

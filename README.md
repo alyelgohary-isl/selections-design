@@ -11,6 +11,8 @@ Five-page site for selectionsdesign.com: a static [Astro](https://astro.build) p
 - `ScrollFilm`, `ScrollScrub` and `HeroLoop` in `src/components/motion/` are unused here.
 - Ships `noindex` on the github.io preview and drops it on the production domain by itself (see Launch).
 
+- `salon/`: **The Salon** (a coffee and tea console sold online), a separate plain-HTML site served at `/salon/`. `npm run build` copies `salon/docs/` into the build; see `salon/README.md` for editing it.
+
 ## Run it
 
 ```sh

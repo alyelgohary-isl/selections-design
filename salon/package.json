@@ -1,0 +1,10 @@
+{
+  "name": "the-salon",
+  "private": true,
+  "type": "module",
+  "description": "Website for The Salon, a made-to-order coffee and tea console by Selections.",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "python3 -m http.server 8000 --directory docs"
+  }
+}

@@ -7,7 +7,7 @@
     "predev": "tools/check-clean.sh",
     "dev": "astro dev",
     "prebuild": "tools/check-clean.sh",
-    "build": "astro build",
+    "build": "astro build && rm -rf dist/salon && cp -R salon/docs dist/salon",
     "prepreview": "tools/check-clean.sh",
     "preview": "astro preview"
   },

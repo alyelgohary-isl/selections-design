@@ -1,0 +1,39 @@
+<footer class="house">
+  {{house}}
+  <div class="foot">
+    <div class="foot-brand">
+      <a class="logo" href="index.html" aria-label="Selections, home">{{logo}}</a>
+      <p>Custom cabinetry and millwork.<br>Mississauga, Ontario. Since {{since}}.</p>
+    </div>
+    <nav aria-label="The Salon">
+      <h3>The Salon</h3>
+      <ul>
+        <li><a href="configure.html">Configure yours</a></li>
+        <li><a href="index.html#inside">Fitted drawers</a></li>
+        <li><a href="index.html#materials">Materials</a></li>
+        <li><a href="index.html#sizes">Sizes</a></li>
+        <li><a href="index.html#ordering">Ordering</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Where it goes">
+      <h3>Where it goes</h3>
+      <ul>
+        <li><a href="luxury-homes.html">Luxury homes</a></li>
+        <li><a href="hospitality.html">Hospitality</a></li>
+      </ul>
+    </nav>
+    <div>
+      <h3>Contact</h3>
+      <ul>
+        <li><a href="sms:{{phoneHref}}">Text {{phone}}</a></li>
+        <li><a href="mailto:{{email}}">{{email}}</a></li>
+      </ul>
+      <address>{{address}}<br>{{hours}}</address>
+    </div>
+  </div>
+  <div class="legal">
+    <p>&copy; {{year}} {{legalName}}, a subsidiary of {{parent}}</p>
+    <p>Prices in <span data-currency-name>{{currency}}</span>. <button type="button" class="linkbtn" data-currency-switch>Show US dollars</button></p>
+    <p><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><span>Images on this site are renderings.</span></p>
+  </div>
+</footer>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+{{searchMeta}}<meta name="description" content="{{description}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Selections">
+<meta property="og:title" content="{{ogTitle}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{pageUrl}}">
+<meta property="og:image" content="{{siteUrl}}assets/og.jpg">
+<link rel="canonical" href="{{pageUrl}}">
+<meta name="theme-color" content="#14342a">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+{{early}}
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body data-page="{{pageId}}">
+{{sprite}}
+<a class="skip" href="#main">Skip to content</a>
+{{> notebar}}
+{{> header}}
+<main id="main">
+{{body}}
+</main>
+{{> footer}}
+{{> menu}}
+<script type="module" src="js/site.js"></script>
+</body>
+</html>

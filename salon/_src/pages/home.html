@@ -1,0 +1,171 @@
+  <section class="hero">
+    <div class="hero-media">
+      <picture>
+        <source media="(max-width: 699px)" srcset="assets/hero-900.jpg">
+        <img src="assets/hero-1536.jpg" width="1536" height="1024" fetchpriority="high" alt="The Salon in natural oak with a green marble top and a brass rail, standing in a sunlit living room with an espresso machine, a kettle and cups on top">
+      </picture>
+    </div>
+    <div class="hero-copy">
+      <h1 class="display">The Salon</h1>
+      <p class="lead">A coffee and tea console in reeded wood, stone and brass. Made to order by Selections, Ontario millworkers since {{since}}.</p>
+      <p class="buy">
+        <a class="btn" href="configure.html">Configure yours</a>
+        <span class="from">From <b data-price="from">{{$ from}}</b></span>
+      </p>
+    </div>
+  </section>
+
+  <section class="sec" id="piece">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2>One piece of furniture for coffee and tea</h2>
+        <p class="lead">The machine sits on stone. Cups stay on show in a lit niche. Tins, capsules and tools go in fitted drawers. On casters, it rolls from the kitchen to the dining room.</p>
+      </header>
+      <div class="gallery">
+        <figure class="shot">
+          <div class="shot-img"><img src="assets/detail-corner.jpg" width="1200" height="800" loading="lazy" alt="Close view of the marble edge, the brass gallery rail, a drawer pull, the brass inlay and the reeded oak below"></div>
+          <figcaption>
+            <h3>Reeded all the way round</h3>
+            <p>Half-round staves at 18 mm centres wrap the front, the ends and the back, so it looks finished from every side of the room.</p>
+          </figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="shot-img"><img src="assets/detail-niche.jpg" width="1200" height="800" loading="lazy" alt="The open display niche lined in brass and lit from above, with three cups on a shelf and an iron teapot below"></div>
+          <figcaption>
+            <h3>A lit niche for the cups you reach for</h3>
+            <p>Lined in your metal finish and lit from above. One shelf, two, or a closed front.</p>
+          </figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="shot-img"><img src="assets/detail-caster.jpg" width="1200" height="800" loading="lazy" alt="A brass twin-wheel caster under the brass plinth band, with the leather push bar above"></div>
+          <figcaption>
+            <h3>On wheels, or not</h3>
+            <p>Four locking casters and a leather-wrapped push bar. Or hide the casters behind a recessed plinth.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec surface" id="inside">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2>Drawers fitted for what you keep</h2>
+        <p class="lead">Every drawer runs on soft-close runners and takes a fitted wood insert. Tell us what you keep and we fit the drawers to suit.</p>
+      </header>
+      <picture class="inside-img">
+        <source media="(max-width: 699px)" srcset="assets/inserts-wide-900.jpg">
+        <img src="assets/inserts-wide-1536.jpg" width="1536" height="1024" loading="lazy" alt="Three open drawers seen from above. The first holds rows of coffee capsules on a stepped tray, the second holds tea sachets filed upright and two canisters, the third holds a tamper, a scoop, spoons, a strainer, tongs and linen napkins">
+      </picture>
+      <ul class="inside-list">
+        <li><h3>Capsules</h3><p>A stepped tray keeps every capsule in view, sorted by roast.</p></li>
+        <li><h3>Tea</h3><p>Lanes for sachets filed upright, with room for canisters, a strainer and a whisk.</p></li>
+        <li><h3>Tools</h3><p>Shaped slots for a tamper, a scoop, spoons and tongs, and a place for linens.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="materials">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2>Five woods, four stones, five metals</h2>
+        <p class="lead">Natural oak, Verde Alpi marble and four of the five metals are included in every price. The others add the amount shown.</p>
+      </header>
+      <picture class="flat">
+        <source media="(max-width: 699px)" srcset="assets/materials-2x2.jpg">
+        <img src="assets/materials.jpg" width="1400" height="365" loading="lazy" alt="Four samples side by side: reeded white oak, green Verde Alpi marble, brushed champagne brass and stitched cognac leather">
+      </picture>
+      {{board}}
+    </div>
+  </section>
+
+  <section class="sec surface" id="builds">
+    <div class="wrap">
+      <header class="sec-head row">
+        <div>
+          <h2>Six builds to start from</h2>
+          <p class="lead">Each one opens in the configurator at the price shown. Change anything.</p>
+        </div>
+        <p class="arrows">
+          <button type="button" class="icon-btn boxed" data-scroll="-1" aria-label="Previous build">{{icon arrow-left}}</button>
+          <button type="button" class="icon-btn boxed" data-scroll="1" aria-label="Next build">{{icon arrow-right}}</button>
+        </p>
+      </header>
+      <div class="rail" id="rail" tabindex="0" role="group" aria-label="Example builds">
+      {{examples}}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="sizes">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2>Three sizes, or made to measure</h2>
+        <p class="lead">Drawn here to the same scale. Any width from 1000 to 1600 mm can be made to measure and is priced by size.</p>
+      </header>
+      {{sizes}}
+      <p class="small note">Dimensions are in millimetres, as width × depth × height. Height is to the stone worktop; the gallery rail stands 49 mm above it. Every price includes natural oak, Verde Alpi marble, a brass or bronze finish, soft-close drawers with fitted inserts, the lit niche and locking casters.</p>
+    </div>
+  </section>
+
+  <section class="sec surface" id="places">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2>Where it goes</h2>
+      </header>
+      <div class="places">
+        <a class="place" href="luxury-homes.html">
+          <div class="place-img"><img src="assets/villa-1536.jpg" srcset="assets/villa-900.jpg 900w, assets/villa-1536.jpg 1536w" sizes="(min-width: 900px) 50vw, 100vw" width="1536" height="1024" loading="lazy" alt="The Salon in black walnut in the great room of a villa, with arched doors open to a terrace and the sea"></div>
+          <div><h3>Luxury homes {{icon arrow-right}}</h3><p>For the kitchen, the dining room or the library.</p></div>
+        </a>
+        <a class="place" href="hospitality.html">
+          <div class="place-img"><img src="assets/suite-1536.jpg" srcset="assets/suite-900.jpg 900w, assets/suite-1536.jpg 1536w" sizes="(min-width: 900px) 50vw, 100vw" width="1536" height="1024" loading="lazy" alt="A compact Salon with a black marble top against a panelled wall in a hotel suite at dusk"></div>
+          <div><h3>Hospitality {{icon arrow-right}}</h3><p>For hotel suites, lounges and restaurant dining rooms.</p></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="ordering">
+    <div class="wrap order">
+      <div>
+        <h2>How ordering works</h2>
+        <ol class="steps">
+          <li><span class="n">1</span><div><b>Configure</b><span>Choose the size, the materials and the layout on the 3D model. The price updates with every choice.</span></div></li>
+          <li><span class="n">2</span><div><b>Order</b><span>Pay in full to place your order. For {{cancelHours}} hours after you pay, you can change your build or cancel for a full refund.</span></div></li>
+          <li><span class="n">3</span><div><b>Built and shipped</b><span>We confirm your order by email, build your Salon in Mississauga and ship it within {{weeks}} weeks.</span></div></li>
+        </ol>
+        <p class="buy">
+          <a class="btn" href="configure.html">Configure yours</a>
+          <span class="from">From <b data-price="from">{{$ from}}</b></span>
+        </p>
+      </div>
+      <div class="faq">
+        <h2 class="sr">Questions</h2>
+        <details>
+          <summary>What is included in the price? {{icon plus}}</summary>
+          <p>Natural oak, Verde Alpi marble, a brass or bronze finish, soft-close drawers with fitted inserts, the lit niche and locking casters. Other woods and stones, black nickel, extra drawers, a second shelf and a concealed plinth add the amount shown beside them.</p>
+        </details>
+        <details>
+          <summary>What about delivery and taxes? {{icon plus}}</summary>
+          <p>Prices are in <span data-currency-name>{{currency}}</span> and do not include delivery or taxes. Where they are not added when you pay, we confirm both with you in writing before your Salon ships.</p>
+        </details>
+        <details>
+          <summary>Can I change or cancel my order? {{icon plus}}</summary>
+          <p>For {{cancelHours}} hours after you pay, you can change your build or cancel for a full refund. After that we start preparing your order, and it can no longer be cancelled or refunded.</p>
+        </details>
+        <details>
+          <summary>Will mine look like the pictures? {{icon plus}}</summary>
+          <p>The pictures on this site are renderings of the design. Wood and stone are natural, so colour, grain and veining vary from piece to piece. The espresso machine, kettle and tableware shown are styling and are not included.</p>
+        </details>
+        <details>
+          <summary>How do I look after the stone? {{icon plus}}</summary>
+          <p>Marble can etch with acids such as coffee and citrus. Keep it sealed and wipe spills promptly. Quartzite is the most forgiving top.</p>
+        </details>
+        <details>
+          <summary>Can I talk to someone first? {{icon plus}}</summary>
+          <p>Yes. Text us at <a href="sms:{{phoneHref}}">{{phone}}</a>, or write to <a href="mailto:{{email}}">{{email}}</a>.</p>
+        </details>
+      </div>
+    </div>
+  </section>
