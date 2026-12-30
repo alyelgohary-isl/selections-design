@@ -202,7 +202,15 @@ export const METALS = {
   burnished: { name: 'Burnished Bronze', color: '#6b543c', rough: 0.44, aniso: 0.45, brush: 0.50 },
   brass:     { name: 'Aged Brass',       color: '#c0a05a', rough: 0.40, aniso: 0.50, brush: 0.50 },
   champagne: { name: 'Champagne Gold',   color: '#dcc69a', rough: 0.16, aniso: 0.15, brush: 0.12 },
-  nickel:    { name: 'Black Nickel',     color: '#55514d', rough: 0.28, aniso: 0.45, brush: 0.40 }
+  nickel:    { name: 'Black Nickel',     color: '#55514d', rough: 0.28, aniso: 0.45, brush: 0.40 },
+  // The Salon Open: structural frame finishes. metal is metalness (powder coat is paint, so near 0).
+  stainless:  { name: 'Brushed Stainless', color: '#c9ccd0', rough: 0.30, aniso: 0.60, brush: 0.60, metal: 1 },
+  mirror:     { name: 'Mirror Stainless',  color: '#e6e8ea', rough: 0.05, aniso: 0.00, brush: 0.02, metal: 1 },
+  black:      { name: 'Matte Black',       color: '#1a1b1d', rough: 0.62, aniso: 0.00, brush: 0.00, metal: 0.05 },
+  anthracite: { name: 'Anthracite',        color: '#33393d', rough: 0.58, aniso: 0.00, brush: 0.00, metal: 0.05 },
+  white:      { name: 'Pure White',        color: '#efeae0', rough: 0.45, aniso: 0.00, brush: 0.00, metal: 0.0 },
+  pcbronze:   { name: 'Champagne Bronze',  color: '#b39a72', rough: 0.40, aniso: 0.10, brush: 0.05, metal: 0.65 },
+  darkbronze: { name: 'Dark Bronze',       color: '#4d3d2e', rough: 0.45, aniso: 0.10, brush: 0.05, metal: 0.6 }
 };
 
 export const STONES = {

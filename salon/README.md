@@ -7,7 +7,7 @@ Everything that gets deployed is in **`docs/`**, served at https://selectionsdes
 | Page | File | What it does |
 |---|---|---|
 | Home | `docs/index.html` | The piece, fitted drawers, materials with prices, six example builds, three dimensioned sizes, where it goes, how ordering works |
-| Configurator | `docs/configure.html` | Size, wood, stone, metal and layout on a live 3D model, with a running total and an itemised breakdown |
+| Configurator | `docs/configure.html` | Model (curved, linear or open), size, wood, worktop, metal or frame finish and layout on a live 3D model, with a running total, an itemised breakdown and a specs note with drawer and shelf clearances |
 | Luxury homes | `docs/luxury-homes.html` | The Salon at home, with a recommended build |
 | Hospitality | `docs/hospitality.html` | Hotel suites, lounges and restaurant dining rooms, with a recommended build and trade contact |
 | Terms | `docs/terms.html` | Terms of sale and website use |

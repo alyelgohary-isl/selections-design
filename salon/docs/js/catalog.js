@@ -4,6 +4,28 @@
 // PRICES are in dollars and are a first draft: confirm them against the shop's costs.
 // A price of 0 means the choice is included. The arithmetic is in pricing.js.
 
+// The three models. Same sizes and drawers; price is added to (or taken from) the size price.
+// DRAFT PRICES (29 Dec 2026, from the Perplexity sourcing): confirm with Ali before launch.
+export const MODELS = [
+  { id: 'curved', name: 'The Salon',        note: 'Curved corners, reeded all round, brass details', code: 'SAL', price: 0 },
+  { id: 'linear', name: 'The Salon Linear', note: 'Straight edges, reeded front, flat oak ends',      code: 'SLL', price: -500 },
+  { id: 'open',   name: 'The Salon Open',   note: 'Open metal frame, oak shelves and drawers',        code: 'SLO', price: 0 }
+];
+
+// The Salon Open's structural frame. Powder coats are steel; the stainless is 304, TIG welded.
+export const FRAMES = [
+  { id: 'black',      name: 'Matte black',       note: 'Powder coat, RAL 9005',  code: 'MBK', price: 0 },
+  { id: 'anthracite', name: 'Anthracite',        note: 'Powder coat, RAL 7016',  code: 'ANT', price: 0 },
+  { id: 'white',      name: 'Pure white',        note: 'Powder coat, RAL 9010',  code: 'PWH', price: 0 },
+  { id: 'pcbronze',   name: 'Champagne bronze',  note: 'Metallic powder coat',   code: 'CBZ', price: 150 },
+  { id: 'darkbronze', name: 'Dark bronze',       note: 'Metallic powder coat',   code: 'DBZ', price: 150 },
+  { id: 'stainless',  name: 'Brushed stainless', note: '304 stainless, No. 4',   code: 'SSB', price: 1000 },
+  { id: 'mirror',     name: 'Mirror stainless',  note: '304 stainless, No. 8',   code: 'SSM', price: 2000 }
+];
+
+// A solid wood worktop (in the chosen wood), offered on the straight models (Linear and Open) beside the stones.
+export const OAK_TOP = { id: 'oak', name: 'Solid wood top', kind: 'Wood', note: '38 mm, in your chosen wood', code: 'OKT', price: 0 };
+
 export const SIZES = [
   { id: 'compact',  name: 'Compact',  W: 1000, D: 460, H: 840, drawers: 2, price: 3300 },
   { id: 'standard', name: 'Standard', W: 1280, D: 540, H: 900, drawers: 3, price: 4100 },
@@ -64,6 +86,7 @@ export const BASES = [
 
 // The configurator's steps, and the camera view that suits each.
 export const STEPS = [
+  { id: 'model',   name: 'Model',   cam: 'hero'  },
   { id: 'size',    name: 'Size',    cam: 'hero'  },
   { id: 'wood',    name: 'Wood',    cam: 'hero'  },
   { id: 'stone',   name: 'Stone',   cam: 'top'   },
@@ -72,4 +95,4 @@ export const STEPS = [
   { id: 'summary', name: 'Summary', cam: 'hero'  }
 ];
 
-export const DEFAULT_BUILD = { size: 'compact', W: 1000, D: 460, H: 840, wood: 'oak', stone: 'verde', metal: 'champagne', drawers: 2, niche: 'one', casters: 'exposed' };
+export const DEFAULT_BUILD = { model: 'curved', frame: 'black', size: 'compact', W: 1000, D: 460, H: 840, wood: 'oak', stone: 'verde', metal: 'champagne', drawers: 2, niche: 'one', casters: 'exposed' };
