@@ -1,7 +1,7 @@
 // The configurator page. Runs the steps, keeps the price in step with every choice, and drives the 3D viewer.
-import { SIZES, RANGE, WOODS, STONES, METALS, DRAWERS, NICHES, BASES, STEPS, DRAWER_RULE, DEFAULT_BUILD } from './catalog.js';
+import { MODELS, FRAMES, OAK_TOP, SIZES, RANGE, WOODS, STONES, METALS, DRAWERS, NICHES, BASES, STEPS, DRAWER_RULE, DEFAULT_BUILD } from './catalog.js';
 import { quote, sizePrice, sizeFullPrice, drawerPrice, includedDrawers, charged, list, money, moneyIn, signed, priceMarkup, currency, setCurrency, currencyName } from './pricing.js';
-import { validate, fromParams, buildCode, byId } from './build.js';
+import { validate, fromParams, buildCode, byId, topsFor } from './build.js';
 import { SITE } from './site.config.js';
 import { startCurrency, chooseCurrency, currencyByCountry } from './currency.js';
 import { payment } from './pay.js';
@@ -13,7 +13,7 @@ const TEST = qs.has('test');
 const MOTION = TEST && qs.get('motion') === '1';   // a check can ask for the animations a visitor sees
 const STORE = 'salon.build.v1';
 const RETURN = 'salon.return.v1';   // set on the way to the payment page, so coming back lands on the last step
-const LISTS = { wood: WOODS, stone: STONES, metal: METALS, niche: NICHES, casters: BASES };
+const LISTS = { model: MODELS, frame: FRAMES, wood: WOODS, stone: STONES, metal: METALS, niche: NICHES, casters: BASES };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const inch = (mm) => (mm / 25.4).toFixed(1);
 const wholeInch = (mm) => Math.round(mm / 25.4);
@@ -42,7 +42,8 @@ let step = 0, view = 'studio', drawersOpen = false, drawersChosen = false;
 try { if (sessionStorage.getItem(RETURN)) { sessionStorage.removeItem(RETURN); if (!start.linked) step = STEPS.length - 1; } } catch (e) { /* start at the first step */ }
 let viewer = null;
 
-const engineState = () => ({ W: build.W, D: build.D, H: build.H, wood: build.wood, stone: build.stone, metal: build.metal, drawers: build.drawers, niche: build.niche, casters: build.casters });
+const isOpen = () => build.model === 'open';
+const engineState = () => ({ model: build.model, W: build.W, D: build.D, H: build.H, wood: build.wood, stone: build.stone, metal: isOpen() ? build.frame : build.metal, drawers: build.drawers, niche: build.niche, casters: build.casters });
 function pushToViewer() { if (!viewer) return; const s = engineState(); for (const k in s) viewer.set(k, s[k]); }
 function refresh() { if (TEST && !MOTION && viewer) viewer.test.shot(); }
 
@@ -53,7 +54,7 @@ function sizeLine() {
 }
 function buildText() {
   const q = quote(build);
-  const said = (l) => (l.key === 'size' ? sizeLine() : l.key === 'stone' ? `${l.value}, ${byId(STONES, build.stone).note.toLowerCase()}` : l.value);
+  const said = (l) => (l.key === 'size' ? sizeLine() : l.key === 'stone' ? `${l.value}, ${byId(topsFor(build.model), build.stone).note.toLowerCase()}` : l.value);
   const rows = q.lines.map((l) => `${l.label}: ${said(l)} (${l.base ? money(l.amount) : signed(l.amount).toLowerCase()})`);
   const off = q.sale ? [`${q.sale.name}: ${q.sale.percent}% off the regular price of ${money(q.fullTotal)}`] : [];
   return [`${SITE.product}: my build`, ...rows, ...off, `Total: ${moneyIn(q.total)}`, `Build code: ${buildCode(build)}`].join('\n');
@@ -122,18 +123,62 @@ function mailtoHref() {
   const to = SITE.contact.email;
   return to ? `mailto:${to}?subject=${encodeURIComponent(`${SITE.product}: my build ${buildCode(build)}`)}&body=${encodeURIComponent(buildText())}` : '';
 }
+/* ---------- technical specs: the exploded view's note, and the summary's ---------- */
+let specs = null;
+const mmIn = (m) => `${Math.round(m * 1000).toLocaleString('en-US')} mm · ${(m / 0.0254).toFixed(1)} in`;
+const ins = (m) => (m / 0.0254).toFixed(1);
+function specsHTML() {
+  if (!specs) return '';
+  const sp = specs, rows = [], tables = [];
+  const both = (m) => `${Math.round(m * 1000).toLocaleString('en-US')} mm · ${ins(m)} in`;
+  rows.push(['Footprint', `${both(sp.W)} wide × ${both(sp.D)} deep`]);
+  rows.push(['Worktop height', mmIn(sp.worktop)]);
+  if (sp.overall > sp.worktop + 0.001) rows.push(['To the top of the rail', mmIn(sp.overall)]);
+  // Drawers: inside each, for every drawer count this width allows; the chosen one in bold
+  const dr = (sp.drawerOptions || [sp.drawers]).map((o) => `<tr${o.n === sp.drawers.n ? ' class="on"' : ''}><td>${o.n} drawers</td><td>${ins(o.w)} × ${ins(o.d)} in, ${ins(o.h)} in deep</td></tr>`).join('');
+  tables.push(['Inside each drawer (wide × front to back, depth)', dr]);
+  // Shelves: the clear height above each one
+  if (sp.niche) {
+    const n = sp.niche, lv = (a) => a.map((h, i) => `<tr${(a.length - 1) === n.shelves ? ' class="on"' : ''}><td>${i === 0 ? 'Niche floor' : `Shelf ${i}`}</td><td>${ins(h)} in clear above</td></tr>`).join('');
+    tables.push([`Display niche, one shelf${n.shelves === 1 ? ' (your build)' : ''}`, lv(n.one)]);
+    tables.push([`Display niche, two shelves${n.shelves === 2 ? ' (your build)' : ''}`, lv(n.two)]);
+    rows.push(['Display niche', `${ins(n.w)} in wide, ${ins(n.d)} in deep, ${ins(n.h)} in tall inside`]);
+  }
+  if (sp.shelves) {
+    const L = sp.shelves.levels;
+    tables.push(['Open shelves', `<tr class="on"><td>Bottom shelf</td><td>${ins(L[0])} in clear above</td></tr><tr class="on"><td>Middle shelf</td><td>${ins(L[1])} in clear above, to the drawers</td></tr>`]);
+    rows.push(['Shelf size', `${ins(sp.shelves.w)} × ${ins(sp.shelves.d)} in, solid oak`]);
+  }
+  rows.push(['Worktop', sp.top === 'oak' ? '38 mm solid wood, in your chosen wood' : '20 mm stone on an 18 mm oak deck']);
+  if (sp.model === 'open') rows.push(['Frame', 'Welded 1.5 in square tube, 6 mm caster plates']);
+  rows.push(['Base', isOpen() || build.casters === 'exposed' ? 'Four locking twin-wheel casters' : 'Concealed plinth']);
+  return `<section class="specs" id="cfg-specs" aria-label="Technical specs"><h3>Technical specs</h3><dl>${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    ${tables.map(([h, body]) => `<h4>${esc(h)}</h4><table>${body}</table>`).join('')}
+    <p class="fine">Inside sizes are approximate. Our workshop confirms the final sizes with you before building.</p></section>`;
+}
+function renderSpecs() {
+  const old = $('#cfg-specs'); if (old) old.remove();
+  if (!(view === 'exploded' || view === 'technical' || STEPS[step].id === 'summary')) return;
+  $('#cfg-body').insertAdjacentHTML('beforeend', specsHTML());
+}
+
 const PANELS = {
+  model: () => `<h2>Choose a model</h2><p class="sub">Three ways to build The Salon. Every model comes in every size.</p>
+    <div class="opts rows">${MODELS.map((m) => `<button type="button" class="opt" data-set="model" data-val="${m.id}" aria-pressed="false"><span class="t"><b>${esc(m.name)}</b><span>${esc(m.note)}</span></span><span class="end">${esc(signed(charged(m.price)))}</span></button>`).join('')}</div>`,
   size: () => `<h2>Choose a size</h2><p class="sub">Width × depth × height, to the stone worktop.</p>
     <div class="opts rows">${SIZES.map((s) => `<button type="button" class="opt" data-set="size" data-val="${s.id}" aria-pressed="false"><span class="t"><b>${esc(s.name)}</b><span>${s.W} × ${s.D} × ${s.H} mm · ${wholeInch(s.W)} × ${wholeInch(s.D)} × ${wholeInch(s.H)} in</span></span><span class="end">${priceMarkup(charged(s.price), list(s.price))}</span></button>`).join('')}
       <button type="button" class="opt" data-set="size" data-val="custom" aria-pressed="false"><span class="t"><b>Made to measure</b><span>Any width from ${RANGE.W[0]} to ${RANGE.W[1]} mm, priced by size</span></span><span class="end" id="custom-price"></span></button></div>
     <div class="custom" id="custom" hidden>${['W', 'D', 'H'].map((k) => `<div class="sl"><label for="rg-${k}">${{ W: 'Width', D: 'Depth', H: 'Height' }[k]}</label><input id="rg-${k}" type="range" data-dim="${k}" min="${RANGE[k][0]}" max="${RANGE[k][1]}" step="${RANGE[k][2]}"><output id="out-${k}" for="rg-${k}"></output></div>`).join('')}</div>`,
-  wood: () => `<h2>Choose a wood</h2><p class="sub">For the reeded body, the drawer fronts and the carcass.</p>${finishGrid('wood', WOODS)}`,
-  stone: () => `<h2>Choose a stone</h2><p class="sub">A 20 mm worktop with an eased edge. Quartzite is the most forgiving with coffee.</p>${finishGrid('stone', STONES)}`,
-  metal: () => `<h2>Choose a metal</h2><p class="sub">For the gallery rail, inlay, pulls, niche lining and base.</p>${finishGrid('metal', METALS)}`,
+  wood: () => `<h2>Choose a wood</h2><p class="sub">${isOpen() ? 'For the drawer fronts, the open shelves and the drawer case.' : build.model === 'linear' ? 'For the reeded front, the flat ends, the drawer fronts and the carcass.' : 'For the reeded body, the drawer fronts and the carcass.'}</p>${finishGrid('wood', WOODS)}`,
+  stone: () => `<h2>Choose a worktop</h2><p class="sub">${build.model === 'curved' ? 'A 20 mm stone worktop with an eased edge. Quartzite is the most forgiving with coffee.' : 'A 20 mm stone worktop on an oak deck, or 38 mm of solid wood in your chosen wood. Quartzite is the most forgiving with coffee.'}</p>${finishGrid('stone', topsFor(build.model))}`,
+  metal: () => (isOpen()
+    ? `<h2>Choose the frame</h2><p class="sub">The welded frame, from the casters to the worktop: powder-coated steel or 304 stainless. Brushed stainless hides fingerprints best.</p>${finishGrid('frame', FRAMES)}`
+    : `<h2>Choose a metal</h2><p class="sub">For the gallery rail, inlay, pulls, niche lining and base.</p>${finishGrid('metal', METALS)}`),
   layout: () => `<h2>Choose the layout</h2><p class="sub">Tap a drawer on the model to open it.</p>
     <div class="grp"><h3>Drawers</h3>${segment('drawers', DRAWERS)}<p class="hintline" id="drawer-note"></p></div>
-    <div class="grp"><h3>Display niche</h3>${segment('niche', NICHES)}</div>
-    <div class="grp"><h3>Base</h3>${segment('casters', BASES)}</div>`,
+    ${isOpen() ? '<div class="grp"><h3>Shelves</h3><p class="hintline">Two open oak shelves under the drawers, on four locking casters. Both included.</p></div>'
+      : `<div class="grp"><h3>Display niche</h3>${segment('niche', NICHES)}</div>
+    <div class="grp"><h3>Base</h3>${segment('casters', BASES)}</div>`}`,
   summary: () => {
     const c = SITE.contact, text = buildText(), mailto = mailtoHref(), pay = payment(build);
     const msg = c.messengerUrl && /^https:\/\//.test(c.messengerUrl) ? `<a class="btn ghost" href="${esc(c.messengerUrl)}">Message us</a>` : '';
@@ -163,7 +208,8 @@ const PANELS = {
 };
 
 function renderSteps() {
-  $('#cfg-steps').innerHTML = STEPS.map((s, i) => `<button type="button" data-step="${i}"${i === step ? ' aria-current="step"' : ''}>${esc(s.name)}</button>`).join('');
+  const named = (s) => (s.id === 'metal' && isOpen() ? 'Frame' : s.id === 'stone' ? 'Worktop' : s.name);
+  $('#cfg-steps').innerHTML = STEPS.map((s, i) => `<button type="button" data-step="${i}"${i === step ? ' aria-current="step"' : ''}>${esc(named(s))}</button>`).join('');
   const cur = $('#cfg-steps [aria-current]');
   if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
   const last = step === STEPS.length - 1, next = $('#cfg-next'), link = $('#cfg-pay'), pay = last ? payment(build) : null;
@@ -172,14 +218,14 @@ function renderSteps() {
   // does. Until one is set in site.config.js, a button keeps its place but waits, and the step says why.
   link.hidden = !pay; next.hidden = !!pay;
   if (pay) { link.href = pay.url; link.textContent = 'Pay here'; }
-  next.textContent = last ? 'Pay here' : `Next: ${STEPS[step + 1].name}`;
+  next.textContent = last ? 'Pay here' : `Next: ${named(STEPS[step + 1])}`;
   next.dataset.act = last ? 'pay' : 'next';
   if (last) next.setAttribute('aria-disabled', 'true'); else next.removeAttribute('aria-disabled');
 }
 function renderPanel() {
   $('#cfg-body').innerHTML = PANELS[STEPS[step].id]();
   $('#cfg-body').scrollTop = 0;
-  syncPanel();
+  syncPanel(); renderSpecs();
 }
 /* Mark what is chosen and bring the prices on the options up to date. */
 function syncPanel() {
@@ -220,6 +266,7 @@ function choose(key, val) {
   else build[key] = val;
   build = validate(build);
   saveBuild(); pushToViewer(); syncPanel(); showPrice(true); refresh();
+  if (key === 'model') renderSteps();
   if (key === 'size' && val === 'custom') $('#custom').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 /* The drawing and the exploded view frame the piece their own way; the other views look where the step points. */
@@ -242,6 +289,7 @@ function setView(v) {
   }
   if (viewer) { viewer.set('view', v); if (!ownFraming(v)) viewer.flyTo(STEPS[step].cam, 900); }
   $('#stage').dataset.view = v;
+  renderSpecs();
   refresh();
 }
 /* The Separation slider of the exploded view: 100 is fully apart, 0 is whole. */
@@ -279,7 +327,7 @@ async function copyBuild(btn) {
 function repaint() {
   const body = $('#cfg-body'), at = body.scrollTop;
   body.innerHTML = PANELS[STEPS[step].id]();
-  syncPanel();
+  syncPanel(); renderSpecs();
   body.scrollTop = at;
   renderSteps();   // on the last step, whether Pay here can be used depends on the currency
   shownTotal = null; showPrice();
@@ -298,7 +346,8 @@ async function startViewer() {
     viewer = mod.createViewer({
       canvas: $('#gl'), stage, labels: $('#labels'), test: TEST, motion: MOTION, dpr: TEST ? +(qs.get('dpr') || 1) : null,
       initial: { ...engineState(), view, cam: STEPS[step].cam },
-      onInteract: () => $('#cfg-hint').classList.add('gone')
+      onInteract: () => $('#cfg-hint').classList.add('gone'),
+      onInfo: (i) => { const first = !specs; specs = i.specs || null; if (first || $('#cfg-specs')) renderSpecs(); }
     });
     stage.classList.add('ready');
     refresh();

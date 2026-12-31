@@ -108,9 +108,13 @@ function fillDrawer(g, kind, w, h, d, yFloor, z0, M) {
   }
 }
 
+const inch = (m) => (m / 0.0254).toFixed(1);
+
 export function buildSalon(p, M) {
+  if (p.model === 'open') return buildOpen(p, M);
   const W = p.W, D = p.D, H = p.H;
-  const R = Math.min(0.11, D / 2 - 0.1);
+  const linear = p.model === 'linear';   // The Salon Linear: square corners (a 6 mm eased arris), reeded front and back, flat oak ends
+  const R = linear ? 0.006 : Math.min(0.11, D / 2 - 0.1);
   const exposed = p.casters === 'exposed';
   const root = new THREE.Group(); root.name = 'The Salon';
   const parts = {};
@@ -183,25 +187,34 @@ export function buildSalon(p, M) {
   const skins = {
     front: part('reedsFront', 'Reeded staves', [0, 0.26, 0.34], [a * 0.86, yMid + 0.1, D / 2], 'r',
       { facing: [0, 0, 1], also: [['reedsRight', [W / 2, yMid + 0.1, 0], [1, 0, 0]], ['reedsLeft', [-W / 2, yMid + 0.1, 0], [-1, 0, 0]], ['reedsBack', [-a * 0.86, yMid + 0.1, -D / 2], [0, 0, -1]]] }),
-    right: part('reedsRight', null, [0.36, 0.26, 0]),
+    right: part('reedsRight', linear ? 'Flat oak ends' : null, [0.36, 0.26, 0], linear ? [W / 2, yMid - 0.08, 0] : null, 'r', { short: 'Oak ends', minor: true }),
     back: part('reedsBack', null, [0, 0.26, -0.34]),
     left: part('reedsLeft', null, [-0.36, 0.26, 0])
   };
-  for (const k of ['front', 'right', 'back', 'left']) mk(reedGeometry(path, grp[k], rr, rand), M.reed, skins[k]);
+  for (const k of ['front', 'right', 'back', 'left']) {
+    if (linear && (k === 'right' || k === 'left')) continue;
+    mk(reedGeometry(path, grp[k], rr, rand), M.reed, skins[k]);
+  }
+  // The Linear's ends are flat oak panels, flush with the corners
+  if (linear) for (const [k, sx] of [['right', 1], ['left', -1]]) {
+    mk(box(0.018, yLow1 - yLow0, D - 0.002, { grain: 'y', uOff: sx * 0.37 }), M.wood, skins[k], { p: [sx * (W / 2 - 0.009), (yLow0 + yLow1) / 2, 0] });
+  }
   // each tambour panel carries its own dark backing, which also reads as the shadow between staves
   const oBack = -rr + 0.0004;
   const backing = (t0, t1, y1, parent) => mk(sweep(path.samples(t0, t1), [[oBack, yLow0], [oBack, y1]]), M.tambourBack, parent, { noEdge: true });
   backing(nicheHalf, a, yLow1, skins.front); backing(-a, -nicheHalf, yLow1, skins.front);
   if (hasNiche) backing(-nicheHalf, nicheHalf, yN0 - 0.004, skins.front);
-  backing(a, P / 2 - a, yLow1, skins.right); backing(P / 2 - a, P / 2 + a, yLow1, skins.back); backing(P / 2 + a, P - a, yLow1, skins.left);
+  if (!linear) { backing(a, P / 2 - a, yLow1, skins.right); backing(P / 2 + a, P - a, yLow1, skins.left); }
+  backing(P / 2 - a, P / 2 + a, yLow1, skins.back);
 
   // --- display niche ---
   const info = { niche: null, lights: [] };
+  let gaps = [];   // clear heights inside the niche, [from, to] in metres, for the drawing view
   if (hasNiche) {
     // Apart, the niche is seen through the opening in the front staves, which stand in front of it. Its name is
     // tied half way up a side wall, well clear of the opening's edge, or failing both walls to the middle.
-    const niche = part('niche', p.led ? 'Lit niche' : 'Display niche', [0, 0.26, 0.17], [-nicheHalf, (yN0 + yN1) / 2, D / 2], 'l',
-      { also: [[null, [nicheHalf, (yN0 + yN1) / 2, D / 2]], [null, [0, (yN0 + yN1) / 2, D / 2]]] });
+    const niche = part('niche', `${p.led ? 'Lit niche' : 'Display niche'}, ${inch(yN1 - yN0)} in tall`, [0, 0.26, 0.17], [-nicheHalf, (yN0 + yN1) / 2, D / 2], 'l',
+      { short: 'Niche', also: [[null, [nicheHalf, (yN0 + yN1) / 2, D / 2]], [null, [0, (yN0 + yN1) / 2, D / 2]]] });
     const zf = D / 2 - 0.0008, zb = -D / 2 + 0.075, dz = zf - zb, t = 0.004, w = 2 * nicheHalf, h = yN1 - yN0;
     const zc = (zf + zb) / 2, ycN = (yN0 + yN1) / 2;
     mk(box(w, t, dz, { grain: 'x' }), M.liner, niche, { p: [0, yN0 - t / 2, zc] });
@@ -214,6 +227,7 @@ export function buildSalon(p, M) {
     const leds = [yN1, ...shelves.map(y => y - 0.006)];
     if (p.led) for (const y of leds) mk(box(w - 0.05, 0.003, 0.008), M.led, niche, { p: [0, y - 0.0016, zf - 0.022], cast: false, recv: false, noEdge: true });
     const levels = [yN0, ...shelves, yN1];
+    gaps = levels.slice(1).map((y, i) => [levels[i], y - (i < shelves.length ? 0.006 : 0)]);
     info.niche = { x0: -nicheHalf + t, x1: nicheHalf - t, z0: zb + t, z1: zf, levels, group: niche };
     info.lights = [[0, yN1 - 0.035, zf - 0.08], [0, shelves[0] - 0.04, zf - 0.08]];
   }
@@ -238,7 +252,8 @@ export function buildSalon(p, M) {
   // --- drawers ---
   const N = p.drawers, gap = 0.003;
   const fw = (2 * a - gap * (N + 1)) / N, fh = yBand1 - yBand0 - 2 * gap;
-  const drawersPart = part('drawers', 'Soft-close drawers', [0, 0.58, 0.36], [a - 0.02, yc, D / 2], 'r', { short: 'Drawers' });
+  const BOX_H = 0.090, FLOOR = 0.012;   // drawer sides 90 mm (the workshop cut list); floor, groove and liner take 12 mm
+  const drawersPart = part('drawers', `Soft-close drawers, ${inch(BOX_H - FLOOR)} in deep inside`, [0, 0.58, 0.36], [a - 0.02, yc, D / 2], 'r', { short: 'Drawers' });
   const drawers = [];
   for (let i = 0; i < N; i++) {
     const xc = -a + gap + fw / 2 + i * (fw + gap);
@@ -247,7 +262,7 @@ export function buildSalon(p, M) {
     drawersPart.add(g);
     const front = mk(rbox(fw, fh, 0.020, 0.0014, { grain: 'x', uOff: xc, vOff: yc }), M.wood, g, { p: [0, 0, -0.010] });
     front.userData.drawer = g;
-    const bd = Math.min(D - 0.13, 0.44), bh = fh - 0.034, bw = fw - 0.030, bt = 0.011;
+    const bd = Math.min(D - 0.13, 0.44), bh = Math.min(fh - 0.034, BOX_H), bw = fw - 0.030, bt = 0.011;
     for (const sx of [-1, 1]) mk(rbox(bt, bh, bd, 0.001, { grain: 'z', seg: 1 }), M.oak, g, { p: [sx * (bw / 2 - bt / 2), -0.004, -0.020 - bd / 2] });
     mk(rbox(bw - 2 * bt, bh, bt, 0.001, { grain: 'x', seg: 1 }), M.oak, g, { p: [0, -0.004, -0.020 - bd + bt / 2] });
     mk(box(bw - 2 * bt, 0.006, bd - bt), M.suede, g, { p: [0, -0.004 - bh / 2 + 0.006, -0.020 - (bd - bt) / 2], cast: false });
@@ -258,12 +273,14 @@ export function buildSalon(p, M) {
   }
 
   // --- stone top ---
-  const stone = part('stone', 'Stone top', [0, 0.80, 0], [-W / 2 - 0.012, H - 0.01, D / 2 - R], 'l');
+  const oakTop = p.stone === 'oak';   // the Linear can have a solid oak worktop instead of stone
+  const stone = part('stone', oakTop ? 'Solid wood top' : 'Stone top', [0, 0.80, 0], [-W / 2 - 0.012, H - 0.01, D / 2 - R], 'l');
+  const topMat = oakTop ? M.wood : M.stone;
   const ov = 0.012, f1 = 0.0028;
   const sp = [[-0.02, yStone0], [ov - 0.0015, yStone0], [ov, yStone0 + 0.0015]];
   for (let i = 0; i <= 5; i++) { const th = i / 5 * Math.PI / 2; sp.push([ov - f1 + f1 * Math.cos(th), H - f1 + f1 * Math.sin(th)]); }
-  mk(sweep(loop, sp, { uOff: 0.9, vOff: 0.3 }), M.stone, stone);
-  mk(capFan(loop, ov - f1, H, true, 0.9, 0.9), M.stone, stone);
+  mk(sweep(loop, sp, { uOff: 0.9, vOff: 0.3 }), topMat, stone);
+  mk(capFan(loop, ov - f1, H, true, 0.9, 0.9), topMat, stone);
   const gx = a - 0.07, gz = -D / 2 + 0.1;
   mk(lathe([[0, H - 0.001], [0.028, H - 0.001], [0.028, H + 0.001], [0.0265, H + 0.0018], [0.0215, H + 0.0018], [0.0215, H + 0.0005], [0, H + 0.0005]], 40), M.metal, stone, { p: [gx, 0, gz] });
   mk(lathe([[0, H], [0.0204, H], [0.0204, H + 0.0015], [0.0194, H + 0.0021], [0, H + 0.0021]], 40), M.metal, stone, { p: [gx, 0, gz] });
@@ -309,8 +326,20 @@ export function buildSalon(p, M) {
 
   const mid = drawers[Math.floor((N - 1) / 2)];
   const fin = path.at(tEnd);
+  // Inside sizes for the specs note (metres). Niche levels for one and for two shelves, whichever is chosen.
+  const nicheLevels = (fr) => { const h = yN1 - yN0, ys = fr.map(f => yN0 + h * f), edges = [yN0, ...ys, yN1]; return edges.slice(1).map((y, i) => y - edges[i] - (i < ys.length ? 0.006 : 0)); };
+  const dbw = fw - 0.030 - 0.022, dbd = Math.min(D - 0.13, 0.44) - 0.011;
+  const drawerFor = (n) => ({ n, w: (2 * a - gap * (n + 1)) / n - 0.052, d: dbd, h: BOX_H - FLOOR });
+  const specs = {
+    model: linear ? 'linear' : 'curved', W, D, worktop: H, overall: yR + 0.005, top: oakTop ? 'oak' : 'stone',
+    drawers: { n: N, w: dbw, d: dbd, h: BOX_H - FLOOR },
+    drawerOptions: [2, 3, 4].filter((n) => n < 4 || W >= 1.2).map(drawerFor),
+    gaps, gapX: nicheHalf - 0.045, gapZ: D / 2 + 0.004, drawerAt: [0, yc, D / 2 + 0.03],
+    niche: hasNiche ? { w: 2 * nicheHalf - 0.008, d: D - 0.0758 - 0.004, h: yN1 - yN0, shelves: p.niche === 'two' ? 2 : 1, one: nicheLevels([0.555]), two: nicheLevels([0.345, 0.675]) } : null,
+    shelves: null
+  };
   return {
-    root, parts, drawers, info,
+    root, parts, drawers, info, specs,
     dims: { W, D, H, R, a, yBand0, yBand1, yInlay0, yLow0, yLow1, yN0, yN1, nicheHalf, railTop: yR + 0.005, pitch, reeds: n },
     focus: {
       pull: [mid.position.x, yc, D / 2 + 0.02],
@@ -319,6 +348,124 @@ export function buildSalon(p, M) {
       caster: exposed ? [W / 2 - 0.082, 0.05, D / 2 - 0.076] : [W / 2 - 0.105, 0.07, D / 2 - 0.03],
       niche: hasNiche ? [0, (yN0 + yN1) / 2, D / 2 - 0.1] : [0, yMid, D / 2],
       fluting: [-(a + R * 0.55), yInlay0 - 0.02, D / 2 - R * 0.35]
+    }
+  };
+}
+
+/* The Salon Open: a welded 1.5 in square-tube frame from the caster plates to the worktop, three drawers hung
+   under the top in an oak case, two open oak shelves, and a 38 mm top (20 mm stone on an 18 mm oak deck, or solid
+   oak). Sizes follow the 29 Dec 2026 sourcing: frame 40 mm narrower and shallower than the top, 38.1 mm tube,
+   6 mm caster plates. Same return shape as buildSalon, so the viewer treats both alike. */
+function buildOpen(p, M) {
+  const W = p.W, D = p.D, H = p.H, t = 0.0381, oakTop = p.stone === 'oak';
+  const root = new THREE.Group(); root.name = 'The Salon Open';
+  const parts = {};
+  const part = (key, label, explode, anchor, side = 'r', more = {}) => {
+    const g = new THREE.Group(); g.name = key;
+    g.userData = { explode: new THREE.Vector3(explode[0], explode[1], explode[2]), label, short: more.short || null, minor: !!more.minor,
+      anchor: anchor ? new THREE.Vector3(anchor[0], anchor[1], anchor[2]) : null, side,
+      facing: more.facing ? new THREE.Vector3(more.facing[0], more.facing[1], more.facing[2]) : null,
+      also: (more.also || []).map(([k, v, n]) => ({ key: k, at: new THREE.Vector3(v[0], v[1], v[2]), n: n ? new THREE.Vector3(n[0], n[1], n[2]) : null })) };
+    root.add(g); parts[key] = g; return g;
+  };
+
+  // datums
+  const yCast = 0.092, yPlate = yCast + 0.006, topT = 0.038, yTop0 = H - topT;
+  const FW = W - 0.04, FD = D - 0.04;                      // frame outside
+  const x1 = FW / 2 - t / 2, z1 = FD / 2 - t / 2;          // tube centre lines
+  const inW = FW - 2 * t, inD = FD - 2 * t;                // inside the frame
+  const yB = yPlate + t / 2, yT = yTop0 - t / 2;           // bottom and top rail centres
+  const gap = 0.003, fh = 0.146, yD1 = yTop0 - t - 0.004, yD0 = yD1 - fh, yc = (yD0 + yD1) / 2;
+  const caseT = 0.018, caseBottom = yD0 - 0.006 - caseT;   // underside of the drawer case floor
+  const shelfT = 0.018, yLow = yPlate + t + shelfT;        // top of the bottom shelf
+  const lvl = (caseBottom - yLow - (t + shelfT)) / 2;     // the two open levels share what is left
+  const yM = yLow + lvl + t / 2, yMidTop = yLow + lvl + t + shelfT;
+
+  // --- casters ---
+  const casters = part('casters', 'Locking twin-wheel casters', [0, 0, 0], [-x1, 0.05, z1], 'l',
+    { short: 'Casters', also: [[null, [x1, 0.05, z1]], [null, [x1, 0.05, -z1]], [null, [-x1, 0.05, -z1]]] });
+  const proto = casterProto(M);
+  [[x1, z1, 0.5], [-x1, z1, -0.35], [x1, -z1, 2.6], [-x1, -z1, 3.5]].forEach(([x, z, ang]) => {
+    const c = proto.clone(); c.position.set(x, yCast, z); c.rotation.y = ang; casters.add(c);
+  });
+
+  // --- the welded frame ---
+  const frame = part('frame', 'Welded frame, 1.5 in square tube', [0, 0.10, 0], [x1 + t / 2, yM, z1 + t / 2], 'r',
+    { short: 'Frame', also: [[null, [-(x1 + t / 2), yM, z1 + t / 2]], [null, [x1 + t / 2, yM, -(z1 + t / 2)]]] });
+  const tube = (w, h, d, x, y, z, grain) => mk(rbox(w, h, d, 0.0025, { seg: 2, grain }), M.metal, frame, { p: [x, y, z] });
+  const postH = yTop0 - yPlate;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    tube(t, postH, t, sx * x1, yPlate + postH / 2, sz * z1, 'y');
+    mk(rbox(0.09, 0.006, 0.09, 0.0015, { seg: 1 }), M.metal, frame, { p: [sx * x1, yCast + 0.003, sz * z1] });   // caster plate
+  }
+  for (const y of [yB, yM, yT]) for (const sz of [-1, 1]) tube(inW, t, t, 0, y, sz * z1, 'x');      // long rails
+  for (const y of [yB, yM, yT]) for (const sx of [-1, 1]) tube(t, t, inD, sx * x1, y, 0, 'z');      // side returns
+  for (const f of [-0.25, 0, 0.25]) tube(t, t, inD, f * FW, yT, 0, 'z');                            // worktop crossbars
+  for (const y of [yB, yM]) for (const f of [-1 / 6, 1 / 6]) tube(t * 0.75, t * 0.75, inD, f * FW, y + t * 0.125, 0, 'z');   // shelf crossbars
+
+  // --- open oak shelves ---
+  const shelfD = inD + 0.04;   // notched round the posts, resting on the front and back rails
+  const shelves = part('shelves', `Open oak shelves, 2 levels of ${inch(lvl)} in`, [0, 0.10, 0.42], [-(inW / 2 - 0.12), yMidTop, shelfD / 2], 'l',
+    { short: 'Shelves', also: [[null, [inW / 2 - 0.12, yMidTop, shelfD / 2]], [null, [0, yLow, shelfD / 2]]] });
+  for (const y of [yLow, yMidTop]) mk(rbox(inW - 0.002, shelfT, shelfD, 0.002, { grain: 'x', seg: 1 }), M.wood, shelves, { p: [0, y - shelfT / 2, 0] });
+
+  // --- oak drawer case, hung from the top rails ---
+  const caseG = part('case', 'Oak drawer case', [0, 0.34, 0], [-(inW / 2), caseBottom + 0.009, -inD / 2 + 0.02], 'l', { minor: true });
+  const caseD = inD - 0.004, caseH = yTop0 - t - caseBottom;
+  mk(box(inW - 0.002, caseT, caseD, { grain: 'x' }), M.woodDark, caseG, { p: [0, caseBottom + caseT / 2, 0] });
+  mk(box(inW - 0.002, caseH, 0.012, { grain: 'x' }), M.woodDark, caseG, { p: [0, caseBottom + caseH / 2, -caseD / 2 + 0.006] });
+  for (const sx of [-1, 1]) mk(box(0.012, caseH, caseD, { grain: 'z' }), M.woodDark, caseG, { p: [sx * (inW / 2 - 0.007), caseBottom + caseH / 2, 0] });
+
+  // --- drawers ---
+  const N = p.drawers, fw = (inW - gap * (N + 1)) / N, zF = FD / 2 - 0.002;
+  const BOX_H = 0.090, FLOOR = 0.012, bd = Math.min(inD - 0.05, 0.44), bw = fw - 0.030, bt = 0.011;
+  const drawersPart = part('drawers', `Soft-close drawers, ${inch(BOX_H - FLOOR)} in deep inside`, [0, 0.34, 0.40], [inW / 2 - fw / 2, yc, zF], 'r', { short: 'Drawers' });
+  const drawers = [];
+  for (let i = 0; i < N; i++) {
+    const xc = -inW / 2 + gap + fw / 2 + i * (fw + gap);
+    const g = new THREE.Group(); g.position.set(xc, yc, zF);
+    g.userData = { index: i, open: 0, travel: Math.min(0.30, D * 0.56), z0: zF };
+    drawersPart.add(g);
+    const front = mk(rbox(fw, fh, 0.020, 0.0014, { grain: 'x', uOff: xc, vOff: yc }), M.wood, g, { p: [0, 0, -0.010] });
+    front.userData.drawer = g;
+    const bh = BOX_H;
+    for (const sx of [-1, 1]) mk(rbox(bt, bh, bd, 0.001, { grain: 'z', seg: 1 }), M.oak, g, { p: [sx * (bw / 2 - bt / 2), -0.004, -0.020 - bd / 2] });
+    mk(rbox(bw - 2 * bt, bh, bt, 0.001, { grain: 'x', seg: 1 }), M.oak, g, { p: [0, -0.004, -0.020 - bd + bt / 2] });
+    mk(box(bw - 2 * bt, 0.006, bd - bt), M.suede, g, { p: [0, -0.004 - bh / 2 + 0.006, -0.020 - (bd - bt) / 2], cast: false });
+    fillDrawer(g, i % 3, bw - 2 * bt, bh, bd - bt, -0.004 - bh / 2 + 0.009, -0.020, M);
+    pull(g, fw, M);
+    drawers.push(g);
+  }
+
+  // --- worktop ---
+  const top = part('stone', oakTop ? 'Solid wood top, 38 mm' : 'Stone top on an oak deck', [0, 0.66, 0], [-W / 2, H - 0.012, D / 2 - 0.05], 'l',
+    { short: 'Top', also: [[null, [W / 2, H - 0.012, D / 2 - 0.05]]] });
+  if (oakTop) mk(rbox(W, topT, D, 0.003, { grain: 'x', seg: 2 }), M.wood, top, { p: [0, H - topT / 2, 0] });
+  else {
+    mk(rbox(W, 0.020, D, 0.002, { seg: 2, uOff: 0.9, vOff: 0.3 }), M.stone, top, { p: [0, H - 0.010, 0] });
+    mk(rbox(W - 0.006, 0.018, D - 0.006, 0.0015, { grain: 'x', seg: 1 }), M.wood, top, { p: [0, H - 0.029, 0] });
+  }
+
+  const mid = drawers[Math.floor((N - 1) / 2)];
+  const info = { niche: { x0: -inW / 2 + 0.02, x1: inW / 2 - 0.02, z0: -inD / 2 + 0.01, z1: inD / 2, levels: [yLow, yMidTop, caseBottom], group: shelves }, lights: [] };
+  const specs = {
+    model: 'open', W, D, worktop: H, overall: H, top: oakTop ? 'oak' : 'stone',
+    drawers: { n: N, w: bw - 2 * bt, d: bd - bt, h: BOX_H - FLOOR },
+    drawerOptions: [2, 3, 4].filter((n) => n < 4 || W >= 1.2).map((n) => ({ n, w: (inW - gap * (n + 1)) / n - 0.052, d: bd - bt, h: BOX_H - FLOOR })),
+    gaps: [[yLow, yLow + lvl], [yMidTop, yMidTop + lvl]], gapX: inW / 2 - 0.09, gapZ: FD / 2 + 0.004, drawerAt: [0, yc, zF + 0.03],
+    niche: null,
+    shelves: { n: 2, w: inW, d: shelfD, levels: [lvl, lvl] }
+  };
+  return {
+    root, parts, drawers, info, specs,
+    dims: { W, D, H, R: 0, a: inW / 2, yBand0: yD0, yBand1: yD1, yInlay0: yD0, yLow0: yLow, yLow1: caseBottom, yN0: yLow, yN1: caseBottom, nicheHalf: inW / 2, railTop: H, pitch: 0.018, reeds: 0 },
+    focus: {
+      pull: [mid.position.x, yc, zF + 0.02],
+      rail: [x1, H - 0.02, z1],
+      handle: [x1 + t / 2, yM, 0],
+      caster: [x1, 0.05, z1],
+      niche: [0, (yLow + yMidTop) / 2, z1],
+      fluting: [x1, yM, z1]
     }
   };
 }

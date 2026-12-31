@@ -1,7 +1,7 @@
 // The Salon: prices. The numbers themselves live in catalog.js, in Canadian dollars at list price.
 // This module turns them into what a visitor sees and pays: in the currency shown to them, less any
 // sale that is running. Everything on the site that shows a price gets it from here.
-import { SIZES, MEASURE, DRAWER_RULE, WOODS, STONES, METALS, DRAWERS, NICHES, BASES } from './catalog.js';
+import { MODELS, FRAMES, OAK_TOP, SIZES, MEASURE, DRAWER_RULE, WOODS, STONES, METALS, DRAWERS, NICHES, BASES } from './catalog.js';
 import { SITE } from './site.config.js';
 
 const find = (list, id) => list.find((x) => String(x.id) === String(id));
@@ -77,13 +77,19 @@ export function drawerPrice(b, n = b.drawers) { return extraDrawers(b, n) * char
 export function quote(b) {
   const size = find(SIZES, b.size);
   const both = (cad) => ({ amount: charged(cad), full: list(cad) });
+  const open = b.model === 'open';
+  const model = find(MODELS, b.model) || MODELS[0];
+  const top = b.stone === OAK_TOP.id ? OAK_TOP : find(STONES, b.stone);
+  const metal = open ? find(FRAMES, b.frame) : find(METALS, b.metal);
   const lines = [
     { key: 'size', label: 'Size', value: size ? size.name : 'Made to measure', detail: `${b.W} × ${b.D} × ${b.H} mm`, ...both(sizeCad(b)), base: true },
+    { key: 'model', label: 'Model', value: model.name, ...both(model.price) },
     { key: 'wood', label: 'Wood', value: find(WOODS, b.wood).name, ...both(find(WOODS, b.wood).price) },
-    { key: 'stone', label: 'Stone', value: find(STONES, b.stone).name, ...both(find(STONES, b.stone).price) },
-    { key: 'metal', label: 'Metal', value: find(METALS, b.metal).name, ...both(find(METALS, b.metal).price) },
+    { key: 'stone', label: 'Worktop', value: top.name, ...both(top.price) },
+    { key: open ? 'frame' : 'metal', label: open ? 'Frame' : 'Metal', value: metal.name, ...both(metal.price) },
     { key: 'drawers', label: 'Drawers', value: find(DRAWERS, b.drawers).name, amount: drawerPrice(b), full: extraDrawers(b, b.drawers) * list(DRAWER_RULE.extra) },
-    { key: 'niche', label: 'Display niche', value: find(NICHES, b.niche).name, ...both(find(NICHES, b.niche).price) },
+    open ? { key: 'shelves', label: 'Shelves', value: 'Two open oak shelves', amount: 0, full: 0 }
+      : { key: 'niche', label: 'Display niche', value: find(NICHES, b.niche).name, ...both(find(NICHES, b.niche).price) },
     { key: 'casters', label: 'Base', value: find(BASES, b.casters).name, ...both(find(BASES, b.casters).price) }
   ];
   const total = lines.reduce((sum, l) => sum + l.amount, 0);

@@ -86,7 +86,7 @@ export function applyWood(M, lab, key) {
 
 export function applyMetal(M, key) {
   const f = METALS[key], c = new THREE.Color(f.color);
-  for (const m of [M.metal, M.knurl, M.liner]) m.color.copy(c);
+  for (const m of [M.metal, M.knurl, M.liner]) { m.color.copy(c); m.metalness = f.metal ?? 1; }
   M.metal.roughness = f.rough; M.metal.anisotropy = f.aniso; M.metal.normalScale.setScalar(f.brush);
   M.knurl.roughness = Math.max(0.2, f.rough - 0.04);
   M.liner.roughness = f.rough + 0.08; M.liner.normalScale.setScalar(f.brush * 0.55); M.liner.color.multiplyScalar(0.86);
@@ -95,6 +95,7 @@ export function applyMetal(M, key) {
 
 export function applyStone(M, lab, key) {
   const s = STONES[key];
+  if (!s) return;   // a solid oak top is wood, not stone
   lab.setStone(key);
   M.stone.roughness = s.rough;
   M.stone.clearcoat = s.rough < 0.2 ? 0.6 : 0.25;
